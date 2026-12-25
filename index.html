@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Локальный тестер JSON для предварительной проверки структуры заявки в CRM Битрикс24. Без отправки данных.">
+<title>Bitrix24 Webhook Tester — ICONICA</title>
+<style>
+:root{color-scheme:light;--ink:#152033;--muted:#5a687e;--line:#dce4ed;--panel:#fff;--bg:#f2f5f9;--blue:#155ec5;--green:#18794e;--red:#b32938;--amber:#8a5300}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,sans-serif}main{max-width:1200px;margin:auto;padding:32px 24px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:32px}h1{font-size:clamp(25px,4vw,40px);line-height:1.15;margin:7px 0 13px;letter-spacing:-.04em}p{margin:0 0 13px}h2{font-size:18px;margin:0 0 8px}.badge,.eyebrow{font-size:11px;font-weight:750;letter-spacing:.1em;text-transform:uppercase}.badge{border:1px solid #afd8c1;background:#e8f5ed;color:var(--green);padding:6px 10px;border-radius:20px;white-space:nowrap}.eyebrow{color:var(--blue)}.muted{color:var(--muted)}.tools{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 22px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--panel);min-width:0;box-shadow:0 4px 12px #14213d08}.stack{display:flex;flex-direction:column;gap:16px}.label{display:block;font-weight:700;margin:14px 0 5px}.helper{font-size:12px;color:var(--muted)}textarea{display:block;width:100%;border:1px solid #b9c7d9;border-radius:8px;padding:12px;resize:vertical;min-height:230px;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--ink);background:#f8fafc}#history{min-height:110px}button{font:inherit;cursor:pointer;padding:9px 14px;border:1px solid var(--line);border-radius:8px;font-weight:650;color:var(--ink);background:white}button:hover{border-color:var(--blue)}button.primary{background:var(--blue);border-color:var(--blue);color:white}button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}.result{font-size:14px;min-height:140px}.summary{font-size:20px;font-weight:750;margin:10px 0}.summary.ok{color:var(--green)}.summary.error{color:var(--red)}.summary.warn{color:var(--amber)}.findings{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px}.findings li{padding:10px 12px;border-radius:7px;border-left:4px solid var(--line);overflow-wrap:anywhere;background:#f7f9fc}.findings .error{border-color:var(--red);background:#fff3f4}.findings .warn{border-color:var(--amber);background:#fff7e7}.findings .ok{border-color:var(--green);background:#edfaf2}.finding-tag{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}pre{margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;background:#102139;padding:16px;border-radius:8px;color:#dbe9ff;min-height:100px;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}footer{border-top:1px solid var(--line);margin:28px 0 0;padding:20px 0;color:var(--muted);font-size:13px}a{color:var(--blue)}@media(max-width:850px){.grid{grid-template-columns:1fr}main{padding:22px 15px}header{margin-bottom:22px}.card{padding:16px}}@media(max-width:420px){header{align-items:flex-start;flex-direction:column}.tools button{width:100%}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="eyebrow">ICONICA / Developer tools · 01</span><span class="badge">OFFLINE · без отправки</span></header>
+<section>
+<h1>Bitrix24 Webhook Tester</h1>
+<p class="muted">Предварительная проверка JSON заявки перед разработкой интеграции. Проверьте контактные поля, структуру и возможные совпадения. Все вычисления выполняются в браузере; инструмент не подключается к Битрикс24.</p>
+<p class="helper">Используйте тестовые данные. Не вставляйте пароль, URL вебхука, токен или реальную клиентскую базу.</p>
+</section>
+<div class="tools">
+<button id="validSample" type="button">✓ Пример заявки</button>
+<button id="invalidSample" type="button">⚠ Ошибки структуры</button>
+<button id="duplicateSample" type="button">⇄ Возможный дубль</button>
+<button id="clear" type="button">Очистить</button>
+</div>
+<div class="grid">
+<section class="card">
+<h2>01 · Исходные данные</h2>
+<form id="form">
+<label class="label" for="payload">JSON заявки</label>
+<p class="helper" id="payloadHelp">Принимаются объект полей или объект с ключом fields. Не URL вебхука.</p>
+<textarea id="payload" aria-describedby="payloadHelp" spellcheck="false" maxlength="100000" required placeholder='{"fields":{"TITLE":"Тестовая заявка","EMAIL":[{"VALUE":"demo@example.com","VALUE_TYPE":"WORK"}]}}'></textarea>
+<label class="label" for="history">Тестовая история контактов (необязательно)</label>
+<p class="helper" id="historyHelp">Массив аналогичных объектов. Совпадение по контактам — повод проверить, не доказательство дубля.</p>
+<textarea id="history" aria-describedby="historyHelp" spellcheck="false" maxlength="100000" placeholder="[]"></textarea>
+<div class="tools" style="margin-bottom:0"><button class="primary" type="submit">Проверить JSON →</button></div>
+</form>
+</section>
+<div class="stack">
+<section class="card result" aria-live="polite">
+<h2>02 · Результат проверки</h2>
+<div id="summary" class="summary muted">Ожидает данные</div>
+<ul id="findings" class="findings"></ul>
+</section>
+<section class="card">
+<h2>03 · Предпросмотр полей</h2>
+<p class="helper">Нормализованный объект известных полей. Это не подтверждение успешного создания лида; UF_CRM и другие поля зависят от портала и здесь не применяются.</p>
+<pre id="preview" aria-live="polite">{}</pre>
+<div class="tools" style="margin-bottom:0"><button type="button" id="copy" disabled>Копировать JSON</button><span id="copyStatus" class="helper" role="status"></span></div>
+</section>
+</div>
+</div>
+<footer>Бесплатный инструмент ICONICA · <a href="https://iconica.site/services/bazovoe-vnedrenie-bitriks24/" target="_blank" rel="noopener noreferrer">Внедрение Битрикс24 для бизнеса</a>. Независимый вспомогательный проект, не официальный сервис Битрикс24.</footer>
+</main>
+<script id="validator">
+(function (root) {
+'use strict';
+const known = ['TITLE','NAME','LAST_NAME','COMPANY_TITLE','PHONE','EMAIL','SOURCE_ID','COMMENTS','UTM_SOURCE','UTM_MEDIUM','UTM_CAMPAIGN','UTM_TERM','UTM_CONTENT'];
+const isRecord = x => x !== null && typeof x === 'object' && !Array.isArray(x);
+const own = (obj,key) => Object.prototype.hasOwnProperty.call(obj,key);
+function unwrap(raw) {
+  if (!isRecord(raw)) throw new Error('Ожидается JSON-объект');
+  if (!own(raw,'fields')) return raw;
+  if (!isRecord(raw.fields)) throw new Error('fields должен быть объектом');
+  return raw.fields;
+}
+function parse(input) {
+  if (typeof input !== 'string' || input.length > 100000) throw new Error('Объём JSON превышает 100 000 символов');
+  return JSON.parse(input);
+}
+function contacts(fields,key) {
+  if (!own(fields,key)) return {entries:[],errors:[]};
+  const value=fields[key], errors=[], entries=[];
+  if (!Array.isArray(value)) return {entries,errors:[key+' должен быть массивом объектов с VALUE']};
+  value.forEach((item,i)=>{
+    const name=key+'['+i+']';
+    if (!isRecord(item) || typeof item.VALUE !== 'string' || !item.VALUE.trim()) {errors.push(name+': требуется непустая строка VALUE');return;}
+    const raw=item.VALUE.trim();
+    let normalized;
+    if (key==='PHONE') {
+      const digits=raw.replace(/\D/g,'');
+      if (!/^\+?[\d\s().-]+$/.test(raw)||digits.length<7||digits.length>15) {errors.push(name+': проверьте формат номера (7–15 цифр)');return;}
+      normalized=digits;
+    } else {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw)) {errors.push(name+': проверьте формат email');return;}
+      normalized=raw.toLowerCase();
+    }
+    const valueType=own(item,'VALUE_TYPE')&&typeof item.VALUE_TYPE==='string'&&item.VALUE_TYPE.trim()?item.VALUE_TYPE.trim():'WORK';
+    if (entries.some(e=>e.normalized===normalized)) {errors.push(name+': контакт повторяется в самой заявке');return;}
+    entries.push({normalized,value:{VALUE:key==='EMAIL'?normalized:raw,VALUE_TYPE:valueType}});
+  });
+  return {entries,errors};
+}
+function inspect(payloadText,historyText='') {
+  const errors=[], warnings=[], preview={fields:{}};
+  let fields;
+  try {fields=unwrap(parse(payloadText));} catch(e) {return {errors:['Не удалось прочитать JSON: '+e.message],warnings,preview:null};}
+  if (typeof fields.TITLE!=='string'||!fields.TITLE.trim()) errors.push('TITLE: для этого тестового шаблона нужно непустое название заявки.');
+  if (!own(fields,'NAME')||typeof fields.NAME!=='string'||!fields.NAME.trim()) warnings.push('NAME: имя не указано. Уточните, важно ли оно в вашем сценарии.');
+  const phone=contacts(fields,'PHONE'), email=contacts(fields,'EMAIL');
+  errors.push(...phone.errors,...email.errors);
+  if(!phone.entries.length&&!email.entries.length) errors.push('Добавьте хотя бы один корректный телефон или email (правило этого тестового шаблона).');
+  for (const key of known) {
+    if (key==='PHONE'||key==='EMAIL'||!own(fields,key)) continue;
+    if(typeof fields[key]!=='string') {errors.push(key+': ожидается строка.');continue;}
+    const value=fields[key].trim();
+    if(value) preview.fields[key]=value;
+  }
+  if(phone.entries.length) preview.fields.PHONE=phone.entries.map(e=>e.value);
+  if(email.entries.length) preview.fields.EMAIL=email.entries.map(e=>e.value);
+  const unknown=Object.keys(fields).filter(k=>!known.includes(k));
+  if(unknown.length) warnings.push('Не проверено и не включено в предпросмотр: '+unknown.join(', ')+'. Проверьте эти поля в настройках портала.');
+  if(historyText.trim()){
+    try {
+      const history=parse(historyText);
+      if(!Array.isArray(history))throw new Error('история должна быть массивом объектов');
+      let match=0, invalid=0;
+      const current=new Set([...phone.entries.map(e=>'PHONE:'+e.normalized),...email.entries.map(e=>'EMAIL:'+e.normalized)]);
+      if(history.length>1000) throw new Error('не более 1 000 записей');
+      for(const entry of history){
+        try{
+          const f=unwrap(entry), p=contacts(f,'PHONE'), m=contacts(f,'EMAIL');
+          if(p.errors.length||m.errors.length)invalid++;
+          if([...p.entries.map(e=>'PHONE:'+e.normalized),...m.entries.map(e=>'EMAIL:'+e.normalized)].some(k=>current.has(k)))match++;
+        }catch(e){invalid++;}
+      }
+      if(match)warnings.push('Возможное совпадение по телефону или email: '+match+' тестовых записей. Проверьте вручную.');
+      if(invalid)warnings.push('Некоторые записи истории имеют ошибки: '+invalid+'. Сверка могла быть неполной.');
+    } catch(e){errors.push('История: '+e.message);}
+  }
+  return {errors,warnings,preview};
+}
+root.IconicaWebhookValidator={inspect};
+})(globalThis);
+</script>
+<script id="app">
+'use strict';
+const $=id=>document.getElementById(id);
+const sample={fields:{TITLE:'Тестовая заявка #101',NAME:'Example',PHONE:[{VALUE:'+1 (202) 555-0101',VALUE_TYPE:'WORK'}],EMAIL:[{VALUE:'demo@example.com',VALUE_TYPE:'WORK'}],UTM_SOURCE:'example',COMMENTS:'Синтетические данные для теста'}};
+let lastPreview=null;
+function validate(){
+  const result=IconicaWebhookValidator.inspect($('payload').value,$('history').value);
+  const {errors,warnings,preview}=result;
+  const summary=$('summary');
+  summary.className='summary '+(errors.length?'error':warnings.length?'warn':'ok');
+  summary.textContent=errors.length?'Исправьте ошибки · '+errors.length:warnings.length?'Проверено с замечаниями · '+warnings.length:'Структура прошла локальную проверку';
+  const ul=$('findings');ul.replaceChildren();
+  function row(type,tag,text){const li=document.createElement('li');li.className=type;const label=document.createElement('span');label.className='finding-tag';label.textContent=tag;li.append(label,document.createTextNode(text));ul.append(li);}
+  if(!errors.length&&!warnings.length)row('ok','OK','Формат соответствует выбранным правилам теста. Подключение к API не проверялось.');
+  errors.forEach(e=>row('error','Ошибка',e));
+  warnings.forEach(w=>row('warn','Проверить',w));
+  lastPreview=preview?JSON.stringify(preview,null,2):null;
+  $('preview').textContent=lastPreview||'{}';
+  $('copy').disabled=!lastPreview||errors.length>0;
+  $('copyStatus').textContent='';
+}
+function setExample(value,history=[]){$('payload').value=JSON.stringify(value,null,2);$('history').value=JSON.stringify(history,null,2);validate();}
+$('form').addEventListener('submit',e=>{e.preventDefault();validate();});
+$('validSample').addEventListener('click',()=>setExample(sample));
+$('invalidSample').addEventListener('click',()=>setExample({fields:{TITLE:'',PHONE:'+123',EMAIL:[{VALUE:'not-an-email'}]}}));
+$('duplicateSample').addEventListener('click',()=>setExample(sample,[{fields:{TITLE:'Тестовая запись #100',PHONE:[{VALUE:'+12025550101'}]}}]));
+$('clear').addEventListener('click',()=>{$('payload').value='';$('history').value='';$('summary').className='summary muted';$('summary').textContent='Ожидает данные';$('findings').replaceChildren();$('preview').textContent='{}';$('copy').disabled=true;$('copyStatus').textContent='';lastPreview=null;$('payload').focus();});
+$('copy').addEventListener('click',async()=>{if(!lastPreview)return;try{await navigator.clipboard.writeText(lastPreview);$('copyStatus').textContent='Скопировано';}catch{const range=document.createRange();range.selectNodeContents($('preview'));const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);$('copyStatus').textContent='Выделено — скопируйте вручную.';}});
+setExample(sample);
+</script>
+</body>
+</html>
